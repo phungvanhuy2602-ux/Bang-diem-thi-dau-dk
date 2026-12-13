@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bảng điểm">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Bảng điểm thi đấu</title>
+  <style>
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101827;color:#fff}
+    body{min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    header{height:64px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;letter-spacing:.08em}
+    main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 10px 10px}
+    .team{border:0;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 12px 18px;min-width:0;box-shadow:0 8px 25px #0003}
+    .blue{background:linear-gradient(155deg,#2588ff,#0750b8)} .red{background:linear-gradient(155deg,#ff5964,#b8172b)}
+    .name{font-weight:900;font-size:clamp(19px,5vw,27px);letter-spacing:.08em}
+    .score-area{flex:1;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;cursor:pointer;touch-action:manipulation;user-select:none}
+    .score{font-size:clamp(76px,22vw,140px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+    .hint{font-size:12px;font-weight:800;letter-spacing:.08em;opacity:.9}
+    .minus{width:100%;height:58px;border:2px solid #ffffffa8;border-radius:15px;background:#ffffff20;color:#fff;font-size:17px;font-weight:800}
+    .minus:active,.reset:active{transform:scale(.97)}
+    footer{padding:0 14px 14px;display:flex;align-items:center;justify-content:center;gap:12px}
+    .reset{height:48px;padding:0 22px;border:1px solid #526078;border-radius:14px;background:#202c40;color:#fff;font-weight:800;font-size:14px}
+    .status{font-size:12px;color:#aebbd0}
+    @media (max-height:520px){header{height:45px}main{padding-bottom:6px}.team{padding:12px}.minus{height:44px}footer{padding-bottom:6px}}
+  </style>
+</head>
+<body>
+  <header>BẢNG ĐIỂM THI ĐẤU</header>
+  <main>
+    <section class="team blue" aria-label="Đội xanh">
+      <div class="name">XANH DƯƠNG</div>
+      <div class="score-area" id="blueAdd" role="button" tabindex="0" aria-label="Cộng điểm đội xanh">
+        <div class="score" id="blueScore">0</div><div class="hint">CHẠM ĐỂ +1</div>
+      </div>
+      <button class="minus" id="blueMinus">−1 ĐIỂM</button>
+    </section>
+    <section class="team red" aria-label="Đội đỏ">
+      <div class="name">ĐỎ</div>
+      <div class="score-area" id="redAdd" role="button" tabindex="0" aria-label="Cộng điểm đội đỏ">
+        <div class="score" id="redScore">0</div><div class="hint">CHẠM ĐỂ +1</div>
+      </div>
+      <button class="minus" id="redMinus">−1 ĐIỂM</button>
+    </section>
+  </main>
+  <footer><button class="reset" id="reset">↻ ĐẶT LẠI TỶ SỐ</button></footer>
+  <script>
+    let scores={blue:0,red:0};
+    const els={blue:document.querySelector('#blueScore'),red:document.querySelector('#redScore')};
+    function render(){for(const team of ['blue','red'])els[team].textContent=scores[team];}
+    function change(team,delta){scores[team]+=delta;render();}
+    function bindTap(id,fn){const el=document.getElementById(id);el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});}
+    bindTap('blueAdd',()=>change('blue',1));bindTap('redAdd',()=>change('red',1));
+    document.querySelector('#blueMinus').addEventListener('click',()=>change('blue',-1));
+    document.querySelector('#redMinus').addEventListener('click',()=>change('red',-1));
+    document.querySelector('#reset').addEventListener('click',()=>{if(confirm('Đặt lại điểm của cả hai đội về 0?')){scores={blue:0,red:0};render();}});
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  </script>
+</body>
+</html>
